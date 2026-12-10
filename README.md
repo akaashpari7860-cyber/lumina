@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lumina
 
-## Getting Started
+Lumina is a Next.js blog/publishing app deployed on Netlify. Articles, authentication and the admin dashboard are backed by Supabase. Without Supabase configured, the site runs in demo mode with built-in mock articles.
 
-First, run the development server:
+## Local development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To use Netlify's local environment (including environment variables set on the project), run `netlify dev` instead.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Configuration
 
-## Learn More
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | For live data | Your Supabase project URL (`https://<project>.supabase.co`). |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | For live data | Your Supabase anon (public) key. |
+| `NEXT_PUBLIC_SITE_URL` | No | Canonical site URL for metadata, sitemap and RSS. Defaults to the Netlify deploy URL. |
 
-To learn more about Next.js, take a look at the following resources:
+Both Supabase values are bundled into the browser code, so they're public by design. Don't mark them as secret on Netlify, because secret values found in the build output fail the build.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Supabase setup
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Create a Supabase project.
+2. Run `supabase/schema.sql` in the Supabase SQL Editor.
+3. In Supabase **Authentication → URL Configuration**, set the Site URL to your Netlify domain and add `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback` for local development) to the allowed redirect URLs.
+4. Set the environment variables above on the Netlify project and redeploy.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Netlify builds the site from `netlify.toml` (`npm run build`, Node 24) and handles Next.js automatically through its Next.js runtime.
