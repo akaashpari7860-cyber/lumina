@@ -1,26 +1,142 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf9f6;
+  --foreground: #18181b;
+  --surface: #ffffff;
+  --muted: #71717a;
+  --border: #e7e5e4;
+  --accent: #b45309;
+  --accent-soft: #fef3c7;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+/* Editorial Markdown Prose */
+.lumina-prose {
+  color: #27272a;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+
+.lumina-prose > * + * {
+  margin-top: 1.35rem;
+}
+
+.lumina-prose h1,
+.lumina-prose h2,
+.lumina-prose h3,
+.lumina-prose h4 {
+  font-family: var(--font-serif);
+  color: #18181b;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.lumina-prose h2 {
+  font-size: 1.75rem;
+}
+
+.lumina-prose h3 {
+  font-size: 1.35rem;
+}
+
+.lumina-prose p {
+  color: #27272a;
+}
+
+.lumina-prose a {
+  color: #b45309;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lumina-prose a:hover {
+  color: #92400e;
+}
+
+.lumina-prose strong {
+  font-weight: 600;
+  color: #18181b;
+}
+
+.lumina-prose ul,
+.lumina-prose ol {
+  padding-left: 1.5rem;
+}
+
+.lumina-prose ul {
+  list-style-type: disc;
+}
+
+.lumina-prose ol {
+  list-style-type: decimal;
+}
+
+.lumina-prose li + li {
+  margin-top: 0.45rem;
+}
+
+.lumina-prose blockquote {
+  border-left: 3px solid #d97706;
+  padding: 0.35rem 0 0.35rem 1.25rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: #3f3f46;
+  background: rgba(254, 243, 199, 0.25);
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.lumina-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: #f4f4f5;
+  color: #18181b;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.375rem;
+  border: 1px solid #e4e4e7;
+}
+
+.lumina-prose pre {
+  background: #18181b;
+  color: #f4f4f5;
+  padding: 1.15rem 1.25rem;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.lumina-prose pre code {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+}
+
+.lumina-prose hr {
+  border: 0;
+  border-top: 1px solid #e7e5e4;
+  margin: 2.25rem 0;
 }
