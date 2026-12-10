@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AlertCircle, ArrowRight, Shield, UserCheck } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { AuthorProfile } from "@/lib/types";
+import { sanitizeRedirectPath } from "@/lib/validation";
 
 interface LoginClientProps {
   supabaseConfigured: boolean;
@@ -21,10 +22,7 @@ export function LoginClient({
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextParam = searchParams.get("next");
-  const nextPath =
-    nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
-      ? nextParam
-      : "/my-articles";
+  const nextPath = sanitizeRedirectPath(nextParam, "/my-articles");
   const urlError = searchParams.get("error");
 
   const [loading, setLoading] = useState(false);
@@ -61,7 +59,7 @@ export function LoginClient({
     }
   };
 
-  const handleDemoLogin = async (role: "author" | "admin") => {
+  const handleDemoLogin = async (role: "user" | "admin") => {
     setLoading(true);
     setErrorMessage(null);
     try {
@@ -171,12 +169,12 @@ export function LoginClient({
             <div className="mt-3 grid gap-2.5">
               <button
                 type="button"
-                onClick={() => handleDemoLogin("author")}
+                onClick={() => handleDemoLogin("user")}
                 disabled={loading}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-60"
               >
                 <UserCheck className="h-4 w-4 text-amber-300" />
-                Continue as Demo Author (Elena Vance)
+                Continue as Demo Writer (Elena Vance)
               </button>
               <button
                 type="button"

@@ -1,6 +1,8 @@
-export type ArticleStatus = "draft" | "published";
+export type ArticleStatus = "draft" | "pending" | "published" | "rejected";
 
-export type UserRole = "author" | "admin";
+export type ArticleSource = "human" | "ai";
+
+export type UserRole = "user" | "admin";
 
 export interface AuthorProfile {
   id: string;
@@ -22,12 +24,17 @@ export interface Article {
   coverImage: string | null;
   coverTone: "amber" | "slate" | "emerald" | "indigo" | "rose";
   status: ArticleStatus;
+  source: ArticleSource;
   featured: boolean;
   readingTimeMinutes: number;
   authorId: string;
   authorName: string;
   authorAvatar: string | null;
   authorBio: string | null;
+  adminNote: string | null;
+  moderatedBy: string | null;
+  moderatedByName: string | null;
+  moderatedAt: string | null;
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -43,5 +50,15 @@ export interface ArticleInput {
   coverImage?: string | null;
   coverTone?: Article["coverTone"];
   status: ArticleStatus;
+  source?: ArticleSource;
   featured?: boolean;
+  adminNote?: string | null;
+}
+
+export interface PaginatedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 }

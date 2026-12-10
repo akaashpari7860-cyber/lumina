@@ -1,17 +1,11 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-function sanitizeRedirectPath(nextParam: string | null): string {
-  if (!nextParam || !nextParam.startsWith("/") || nextParam.startsWith("//")) {
-    return "/my-articles";
-  }
-  return nextParam;
-}
+import { sanitizeRedirectPath } from "@/lib/validation";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = sanitizeRedirectPath(searchParams.get("next"));
+  const next = sanitizeRedirectPath(searchParams.get("next"), "/my-articles");
 
   if (!code) {
     return NextResponse.redirect(`${origin}/login?error=missing_oauth_code`);
@@ -25,7 +19,7 @@ export async function GET(request: Request) {
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     return NextResponse.redirect(
-      `${origin}/login?error=${encodeURIComponent(error.message)}`
+      `${origin}/login?error=oauth_exchange_failed`
     );
   }
 

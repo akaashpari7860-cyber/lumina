@@ -47,7 +47,7 @@ async function AdminContent() {
     );
   }
 
-  const articles = await getAllArticlesForAdmin();
+  const articles = await getAllArticlesForAdmin(auth.user);
   return <AdminDashboardClient initialArticles={articles} />;
 }
 
