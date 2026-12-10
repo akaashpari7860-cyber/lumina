@@ -4,6 +4,8 @@ export function cn(...classes: Array<string | false | null | undefined>): string
 
 export function slugify(input: string): string {
   return input
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim()
     .replace(/['’]/g, "")
@@ -26,6 +28,21 @@ export function formatDate(isoDate: string | null | undefined): string {
     day: "numeric",
     year: "numeric",
     timeZone: "UTC",
+  }).format(date);
+}
+
+export function formatDateTime(isoDate: string | null | undefined): string {
+  if (!isoDate) return "—";
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+    timeZoneName: "short",
   }).format(date);
 }
 

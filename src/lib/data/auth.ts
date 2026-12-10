@@ -34,12 +34,15 @@ export async function getCurrentAuthState(): Promise<AuthState> {
           .maybeSingle();
 
         const role: UserRole =
-          profile?.role === "admin" ? "admin" : "author";
+          profile?.role === "admin" ? "admin" : "user";
 
         const fullName =
           profile?.full_name ||
           (typeof user.user_metadata?.full_name === "string"
             ? user.user_metadata.full_name
+            : null) ||
+          (typeof user.user_metadata?.name === "string"
+            ? user.user_metadata.name
             : null) ||
           user.email?.split("@")[0] ||
           "Lumina Writer";
@@ -73,7 +76,7 @@ export async function getCurrentAuthState(): Promise<AuthState> {
   if (demoRole === "admin") {
     return { user: DEMO_ADMIN, mode: "demo", supabaseConfigured: false };
   }
-  if (demoRole === "author") {
+  if (demoRole === "user" || demoRole === "author") {
     return { user: DEMO_AUTHOR, mode: "demo", supabaseConfigured: false };
   }
 

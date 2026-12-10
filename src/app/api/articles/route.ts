@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getCurrentAuthState } from "@/lib/data/auth";
 import {
   createArticle,
@@ -6,7 +7,21 @@ import {
   getArticlesByAuthor,
   getPublishedArticles,
 } from "@/lib/data/articles";
-import type { ArticleInput } from "@/lib/types";
+import {
+  articleCreateSchema,
+  formatZodError,
+} from "@/lib/validation";
+
+function revalidatePublicRoutes(slug?: string) {
+  revalidateTag("articles", "max");
+  revalidatePath("/");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/rss.xml");
+  if (slug) {
+    revalidateTag(`article:${slug}`, "max");
+    revalidatePath(`/articles/${slug}`);
+  }
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -26,7 +41,7 @@ export async function GET(request: Request) {
     if (!auth.user || auth.user.role !== "admin") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
-    const articles = await getAllArticlesForAdmin();
+    const articles = await getAllArticlesForAdmin(auth.user);
     return NextResponse.json({ articles });
   }
 
@@ -40,40 +55,72 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  let body: Partial<ArticleInput>;
+  let rawBody: unknown;
   try {
-    body = await request.json();
+    rawBody = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
-  if (!body.title?.trim() || !body.content?.trim()) {
+  const parsed = articleCreateSchema.safeParse(rawBody);
+  if (!parsed.success) {
     return NextResponse.json(
-      { error: "Title and content are required." },
+      {
+        error: formatZodError(parsed.error),
+        issues: parsed.error.flatten().fieldErrors,
+      },
       { status: 400 }
     );
   }
 
-  const input: ArticleInput = {
-    title: body.title,
-    slug: body.slug,
-    excerpt:
-      body.excerpt?.trim() ||
-      body.content.replace(/[#>*_`[\]]/g, "").trim().slice(0, 160),
-    content: body.content,
-    category: body.category || "Design",
-    tags: Array.isArray(body.tags) ? body.tags : [],
-    coverImage: body.coverImage || null,
-    status: body.status === "published" ? "published" : "draft",
-    featured: auth.user.role === "admin" ? Boolean(body.featured) : false,
-  };
+  const data = parsed.data;
+  const isAdmin = auth.user.role === "admin";
 
-  const { article, error } = await createArticle(input, auth.user);
+  if (!isAdmin && (data.status === "published" || data.status === "rejected")) {
+    return NextResponse.json(
+      { error: "Only administrators can publish or reject articles." },
+      { status: 403 }
+    );
+  }
+
+  const autoExcerpt =
+    data.excerpt.trim() ||
+    data.content
+      .replace(/[#>*_`[\]()!]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 160);
+
+  const { article, error, statusCode } = await createArticle(
+    {
+      title: data.title,
+      slug: data.slug,
+      excerpt: autoExcerpt,
+      content: data.content,
+      category: data.category,
+      tags: data.tags,
+      coverImage: data.coverImage ?? null,
+      status: isAdmin
+        ? data.status
+        : data.status === "pending"
+        ? "pending"
+        : "draft",
+      source: isAdmin ? data.source : "human",
+      featured: isAdmin ? Boolean(data.featured) : false,
+      adminNote: isAdmin ? data.adminNote ?? null : null,
+    },
+    auth.user
+  );
+
   if (error || !article) {
     return NextResponse.json(
-      { error: error || "Could not create article" },
-      { status: 400 }
+      { error: error || "Could not create article." },
+      { status: statusCode || 400 }
     );
+  }
+
+  if (article.status === "published") {
+    revalidatePublicRoutes(article.slug);
   }
 
   return NextResponse.json({ article }, { status: 201 });
