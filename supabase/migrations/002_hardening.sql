@@ -88,7 +88,7 @@ security definer
 set search_path = public
 as $$
 begin
-  if current_user in ('anon', 'authenticated') and not public.is_admin() then
+  if coalesce(auth.role(), '') in ('anon', 'authenticated') and not public.is_admin() then
     if tg_op = 'INSERT' then
       if new.role is distinct from 'user' then
         raise exception 'Users cannot assign privileged roles.'
@@ -235,7 +235,7 @@ security definer
 set search_path = public
 as $$
 declare
-  is_client_actor boolean := current_user in ('anon', 'authenticated');
+  is_client_actor boolean := coalesce(auth.role(), '') in ('anon', 'authenticated');
   actor_is_admin boolean := public.is_admin();
   today_start timestamptz := (date_trunc('day', now() at time zone 'UTC') at time zone 'UTC');
   daily_submissions integer;
