@@ -4,6 +4,9 @@ import { DEMO_COOKIE_NAME } from "@/lib/data/auth";
 import { demoRoleSchema, formatZodError } from "@/lib/validation";
 
 export async function POST(request: Request) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "Not found." }, { status: 404 });
+  }
   if (isSupabaseConfigured()) {
     return NextResponse.json(
       { error: "Demo mode is disabled when Supabase is configured." },
